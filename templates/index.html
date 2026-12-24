@@ -36,6 +36,12 @@
         </div>
       </section>
 
+      <section class="market-overview" aria-label="خلاصهٔ بازار">
+        <article class="overview-card"><span>وضعیت نمادهای دیده‌بان</span><strong id="market-breadth">—</strong><small>بر اساس تغییر ۲۴ساعته</small></article>
+        <article class="overview-card"><span>بیشترین رشد روزانه</span><strong id="market-gainer">—</strong><small id="market-gainer-change">اطلاعات ۲۴ساعته</small></article>
+        <article class="overview-card"><span>بیشترین افت روزانه</span><strong id="market-loser">—</strong><small id="market-loser-change">اطلاعات ۲۴ساعته</small></article>
+      </section>
+
       <section class="market-panel">
         <div class="panel-heading">
           <div>
@@ -71,6 +77,21 @@
           </table>
         </div>
         <p id="market-error" class="error-message" role="alert" hidden></p>
+      </section>
+
+      <section class="analysis-panel" aria-live="polite">
+        <div class="analysis-heading">
+          <div><p class="eyebrow">تحلیل تکنیکال آموزشی</p><h2>نمای تحلیلی <span id="analysis-symbol">BTC / USDT</span></h2></div>
+          <span id="analysis-interval" class="analysis-interval">روزانه</span>
+        </div>
+        <div class="indicator-grid">
+          <article class="indicator-card"><span>روند میانگین‌ها</span><strong id="analysis-trend">در حال بررسی…</strong><small>مقایسهٔ قیمت با SMA20 و SMA50</small></article>
+          <article class="indicator-card"><span>RSI (۱۴)</span><strong id="analysis-rsi">—</strong><small id="analysis-rsi-note">قدرت نسبی حرکت اخیر</small></article>
+          <article class="indicator-card"><span>تغییر کندل اخیر</span><strong id="analysis-momentum">—</strong><small>نسبت به کندل قبلی در همین بازه</small></article>
+          <article class="indicator-card"><span>محدودهٔ ۲۰ کندل اخیر</span><strong id="analysis-range">—</strong><small>کف / سقف مشاهده‌شده، نه پیش‌بینی</small></article>
+        </div>
+        <p id="analysis-error" class="error-message" role="alert" hidden></p>
+        <p class="analysis-disclaimer">این شاخص‌ها صرفاً توصیف داده‌های گذشته هستند، آینده یا سود را تضمین نمی‌کنند و توصیهٔ خریدوفروش نیستند.</p>
       </section>
 
       <section class="chart-panel">

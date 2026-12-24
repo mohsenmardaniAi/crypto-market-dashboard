@@ -2,8 +2,10 @@ const rowsElement = document.querySelector("#market-rows");
 const searchInput = document.querySelector("#search");
 const marketError = document.querySelector("#market-error");
 const chartError = document.querySelector("#chart-error");
+const analysisError = document.querySelector("#analysis-error");
 const updatedElement = document.querySelector("#last-updated");
 const chartTitle = document.querySelector("#chart-title");
+const intervalLabels = { "1h": "ساعتی", "4h": "چهارساعته", "1d": "روزانه", "1w": "هفتگی" };
 let selectedSymbol = "BTCUSDT";
 let selectedInterval = "1d";
 let currentMarkets = [];
@@ -119,22 +121,38 @@ function renderMarkets(markets) {
 
 async function loadMarkets() {
   try {
-    const query = encodeURIComponent(searchInput.value.trim());
-    const response = await fetch(`/api/markets?q=${query}`);
+    const response = await fetch("/api/markets");
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "خطا در دریافت قیمت‌ها.");
     clearError(marketError);
     currentMarkets = result;
     displayMarkets();
+    renderMarketOverview(result);
     updatedElement.textContent = `آخرین به‌روزرسانی: ${new Intl.DateTimeFormat("fa-IR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date())}`;
   } catch (error) {
     showError(marketError, error.message);
   }
 }
 
+function renderMarketOverview(markets) {
+  const gainers = markets.filter(market => market.changePercent > 0).length;
+  const losers = markets.filter(market => market.changePercent < 0).length;
+  document.querySelector("#market-breadth").textContent = `${gainers} صعودی · ${losers} نزولی`;
+
+  if (!markets.length) return;
+  const sorted = [...markets].sort((a, b) => b.changePercent - a.changePercent);
+  const gainer = sorted[0];
+  const loser = sorted[sorted.length - 1];
+  document.querySelector("#market-gainer").textContent = gainer.symbol.replace("USDT", "");
+  document.querySelector("#market-gainer-change").textContent = `+${gainer.changePercent.toFixed(2)}٪`;
+  document.querySelector("#market-loser").textContent = loser.symbol.replace("USDT", "");
+  document.querySelector("#market-loser-change").textContent = `${loser.changePercent.toFixed(2)}٪`;
+}
+
 function displayMarkets() {
+  const query = searchInput.value.trim().toUpperCase();
   const visible = currentMarkets
-    .filter(market => currentView === "all" || favorites.has(market.symbol))
+    .filter(market => (currentView === "all" || favorites.has(market.symbol)) && market.symbol.includes(query))
     .sort((a, b) => {
       const left = a[sortKey];
       const right = b[sortKey];
@@ -192,10 +210,34 @@ async function loadChart() {
   }
 }
 
+async function loadAnalysis() {
+  const params = new URLSearchParams({ symbol: selectedSymbol, interval: selectedInterval });
+  try {
+    const response = await fetch(`/api/analysis?${params}`);
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "خطا در دریافت تحلیل.");
+    clearError(analysisError);
+    document.querySelector("#analysis-symbol").textContent = `${selectedSymbol.replace("USDT", "")} / USDT`;
+    document.querySelector("#analysis-interval").textContent = intervalLabels[selectedInterval];
+    const trend = document.querySelector("#analysis-trend");
+    trend.textContent = result.trend === "up" ? "رو به بالا" : result.trend === "down" ? "رو به پایین" : "ترکیبی";
+    trend.className = result.trend === "up" ? "positive" : result.trend === "down" ? "negative" : "";
+    trend.title = result.trendLabel;
+    document.querySelector("#analysis-rsi").textContent = numberFormat.format(result.rsi14);
+    document.querySelector("#analysis-rsi-note").textContent = result.rsiLabel;
+    const momentum = document.querySelector("#analysis-momentum");
+    momentum.textContent = `${result.momentumPercent >= 0 ? "+" : ""}${result.momentumPercent.toFixed(2)}٪`;
+    momentum.className = result.momentumPercent >= 0 ? "positive" : "negative";
+    document.querySelector("#analysis-range").textContent = `${numberFormat.format(result.support)} / ${numberFormat.format(result.resistance)}`;
+  } catch (error) {
+    showError(analysisError, error.message);
+  }
+}
+
 function selectSymbol(symbol) {
   selectedSymbol = symbol;
-  loadMarkets();
   loadChart();
+  loadAnalysis();
 }
 
 let searchTimer;
@@ -209,36 +251,38 @@ document.querySelectorAll(".intervals button").forEach(button => {
     button.classList.add("active");
     selectedInterval = button.dataset.interval;
     loadChart();
+    loadAnalysis();
   });
-  document.querySelectorAll(".sort-button").forEach(button => {
-    button.addEventListener("click", () => {
-      const nextKey = button.dataset.sort;
-      if (sortKey === nextKey) sortDirection *= -1;
-      else {
-        sortKey = nextKey;
-        sortDirection = nextKey === "symbol" ? 1 : -1;
-      }
-      document.querySelectorAll(".sort-button").forEach(item => {
-        item.querySelector("span").textContent = "";
-        item.closest("th").removeAttribute("aria-sort");
-      });
-      button.querySelector("span").textContent = sortDirection === 1 ? "↑" : "↓";
-      button.closest("th").setAttribute("aria-sort", sortDirection === 1 ? "ascending" : "descending");
-      displayMarkets();
+});
+document.querySelectorAll(".sort-button").forEach(button => {
+  button.addEventListener("click", () => {
+    const nextKey = button.dataset.sort;
+    if (sortKey === nextKey) sortDirection *= -1;
+    else {
+      sortKey = nextKey;
+      sortDirection = nextKey === "symbol" ? 1 : -1;
+    }
+    document.querySelectorAll(".sort-button").forEach(item => {
+      item.querySelector("span").textContent = "";
+      item.closest("th").removeAttribute("aria-sort");
     });
+    button.querySelector("span").textContent = sortDirection === 1 ? "↑" : "↓";
+    button.closest("th").setAttribute("aria-sort", sortDirection === 1 ? "ascending" : "descending");
+    displayMarkets();
   });
-  document.querySelectorAll(".view-switch button").forEach(button => {
-    button.addEventListener("click", () => {
-      document.querySelector(".view-switch button.active")?.classList.remove("active");
-      button.classList.add("active");
-      currentView = button.dataset.view;
-      displayMarkets();
-    });
+});
+document.querySelectorAll(".view-switch button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelector(".view-switch button.active")?.classList.remove("active");
+    button.classList.add("active");
+    currentView = button.dataset.view;
+    displayMarkets();
   });
-  document.querySelector("#refresh").addEventListener("click", () => {
-    loadMarkets();
-    loadChart();
-  });
+});
+document.querySelector("#refresh").addEventListener("click", () => {
+  loadMarkets();
+  loadChart();
+  loadAnalysis();
 });
 document.addEventListener("keydown", event => {
   if (event.key === "/" && document.activeElement !== searchInput) {
@@ -249,4 +293,5 @@ document.addEventListener("keydown", event => {
 
 loadMarkets();
 loadChart();
+loadAnalysis();
 setInterval(loadMarkets, 60_000);
