@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1018">
+  <title>نبض بازار | داشبورد رمزارزها</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="صفحهٔ اصلی نبض بازار">
+        <span class="brand-mark">ن</span>
+        <span>نبض <b>بازار</b></span>
+      </a>
+      <div class="top-meta"><span class="live-dot"></span> دادهٔ عمومی بازار <span class="divider">•</span> بازار جهانی</div>
+      <a class="source" href="https://www.binance.com/en/markets" target="_blank" rel="noreferrer">داده از Binance ↗</a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">دیدبان بازار رمزارز</p>
+          <h1>بازار را <span>یک‌جا</span> ببین.</h1>
+          <p class="subhead">قیمت‌ها، تغییرات روزانه و روند بازار؛ ساده و به‌روز.</p>
+        </div>
+        <div class="intro-actions">
+          <div class="update-note"><span class="pulse"></span><span id="last-updated">در حال دریافت داده‌ها…</span></div>
+          <button id="refresh" class="refresh-button" type="button"><span aria-hidden="true">↻</span> تازه‌سازی</button>
+        </div>
+      </section>
+
+      <section class="market-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>بازار رمزارزها</h2>
+            <p>قیمت‌ها بر اساس جفت‌ارز تتر (USDT)</p>
+          </div>
+          <div class="market-tools">
+            <div class="view-switch" role="group" aria-label="فیلتر دارایی‌ها">
+              <button class="active" data-view="all" type="button">همه</button>
+              <button data-view="favorites" type="button">★ علاقه‌مندی‌ها</button>
+            </div>
+            <label class="search">
+              <span aria-hidden="true">⌕</span>
+              <input id="search" type="search" placeholder="جست‌وجوی نماد..." autocomplete="off" aria-label="جست‌وجوی نماد">
+              <kbd>/</kbd>
+            </label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col"><button class="sort-button" data-sort="symbol" type="button">دارایی <span></span></button></th>
+                <th scope="col"><button class="sort-button" data-sort="price" type="button">آخرین قیمت <span></span></button></th>
+                <th scope="col"><button class="sort-button" data-sort="changePercent" type="button">تغییر ۲۴ ساعت <span></span></button></th>
+                <th scope="col">بیشترین / کمترین</th>
+                <th scope="col"><button class="sort-button" data-sort="quoteVolume" type="button">حجم ۲۴ ساعت <span></span></button></th>
+              </tr>
+            </thead>
+            <tbody id="market-rows">
+              <tr><td colspan="5" class="state-cell">در حال بارگذاری بازار…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="market-error" class="error-message" role="alert" hidden></p>
+      </section>
+
+      <section class="chart-panel">
+        <div class="chart-heading">
+          <div>
+            <p class="eyebrow">روند قیمت</p>
+            <h2 id="chart-title">BTC <span>/ USDT</span></h2>
+          </div>
+          <div class="intervals" role="group" aria-label="بازهٔ زمانی نمودار">
+            <button data-interval="1h">۱ ساعت</button>
+            <button data-interval="4h">۴ ساعت</button>
+            <button class="active" data-interval="1d">۱ روز</button>
+            <button data-interval="1w">۱ هفته</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="price-chart" aria-label="نمودار قیمت" role="img"></canvas></div>
+        <p id="chart-error" class="error-message" role="alert" hidden></p>
+      </section>
+    </main>
+    <footer><span>این داشبورد صرفاً برای نمایش اطلاعات بازار است و توصیهٔ مالی نیست.</span><span>داده‌ها از Binance؛ به‌روزرسانی خودکار هر ۶۰ ثانیه</span></footer>
+  </div>
+</body>
+</html>
